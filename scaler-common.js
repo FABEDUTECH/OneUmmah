@@ -26,7 +26,7 @@
      If the file is missing, the old "O" logo stays as it was. */
   (function(){
     try{
-      var SRC="logo.png?v=1",head=document.head;
+      var SRC="logo.png?v=2",head=document.head;
       head.querySelectorAll('link[rel~="icon"]').forEach(function(x){x.parentNode.removeChild(x)});
       var fav=document.createElement("link");fav.rel="icon";fav.type="image/png";fav.href=SRC;head.appendChild(fav);
       var ap=document.createElement("link");ap.rel="apple-touch-icon";ap.href=SRC;head.appendChild(ap);
