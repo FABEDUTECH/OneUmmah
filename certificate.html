@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQL Workshop Certificate | OneUmmah Data Skills</title>
+
+<!-- PDF & QR libraries -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<!-- Same fonts + theme as the rest of the site -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@400,500,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scaler-theme.css?v=4">
+
+<style>
+/* ===== Certificate page extras (on top of scaler-theme.css) ===== */
+.hidden{display:none!important}
+.cg-tabs{background:#fff;border-bottom:1px solid var(--line)}
+.cg-tabs .wrap{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
+.cg-tabs .btn.active{background:var(--navy);border-color:var(--navy);color:#fff}
+.cg-body{padding:64px 0 90px}
+.cg-form{max-width:720px;margin:0 auto}
+.cg-form .opt{color:var(--muted);font-weight:400;font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn:disabled{opacity:.65;cursor:wait}
+.result{margin-top:20px;padding:16px 18px;background:var(--soft);border:1px solid var(--line);font-size:14px;line-height:1.75;word-break:break-word;color:#222}
+.result a{color:var(--blue);font-weight:600}
+.valid{color:#166534}
+.invalid{color:#b42318}
+.cg-stage{margin:44px auto 0;max-width:1040px;background:#fff;border:1px solid var(--line);padding:26px;box-shadow:0 18px 45px rgba(0,26,79,.1)}
+.stage-title{text-align:center;margin:0 0 20px;color:var(--muted);font-size:12px;letter-spacing:.14em;font-weight:600;text-transform:uppercase}
+.url-box{margin-top:20px;padding:14px 16px;border:1px solid var(--line);background:var(--soft);font-family:Consolas,"Courier New",monospace;font-size:12.5px;color:var(--navy);word-break:break-all;line-height:1.6}
+.tip{font-size:13px;color:var(--muted);margin-top:16px;text-align:center;line-height:1.7}
+.cg-icon{display:grid;place-items:center;width:46px;height:46px;background:#eaf1ff;color:var(--blue);font:600 16px var(--display)}
+.cg-verified h3{font:500 24px var(--display);margin-bottom:10px;color:#166534}
+.cg-verified p{margin:6px 0}
+
+/* Toast (re-uses the site toast look) */
+.toast.error{background:#b42318}
+.toast .ti{display:inline-block;margin-right:10px;font-weight:700}
+
+/* ===== The certificate: fixed 1400x990 canvas, scaled to fit ===== */
+.cert-frame{width:100%;aspect-ratio:1400/990;position:relative;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 50px rgba(0,26,79,.18);background:#fff}
+.certificate{
+  position:absolute;top:0;left:0;width:1400px;height:990px;background:#fff;color:#001a4f;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;transform-origin:top left;overflow:hidden
+}
+.certificate .pattern{position:absolute;inset:0;opacity:.05;pointer-events:none;
+  background-image:radial-gradient(#0443e0 1.2px,transparent 1.2px);background-size:28px 28px}
+.certificate .topband,.certificate .bottomband{position:absolute;left:0;right:0;height:16px;
+  background:linear-gradient(90deg,#00b3c1 0%,#0a96c6 35%,#0443e0 100%)}
+.certificate .topband{top:0}
+.certificate .bottomband{bottom:0}
+.certificate .outer-border{position:absolute;inset:36px;border:2px solid #001a4f;pointer-events:none}
+.certificate .inner-border{position:absolute;inset:46px;border:1px solid #cfe3f7;pointer-events:none}
+.cg-corner{position:absolute;width:80px;height:80px;border:5px solid #0443e0;pointer-events:none}
+.cg-corner.tl{top:54px;left:54px;border-right:0;border-bottom:0}
+.cg-corner.tr{top:54px;right:54px;border-left:0;border-bottom:0}
+.cg-corner.bl{bottom:54px;left:54px;border-right:0;border-top:0}
+.cg-corner.br{bottom:54px;right:54px;border-left:0;border-top:0}
+.watermark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:460px;height:460px;opacity:.05;pointer-events:none}
+.watermark svg{width:100%;height:100%}
+
+.cert-content{position:absolute;inset:70px;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;padding:0 60px}
+.c-logo{display:flex;align-items:center;gap:16px;margin-bottom:6px}
+.c-ic{width:76px;height:76px;display:block}
+.c-mark{width:58px;height:58px;border:5px solid #0443e0;border-radius:8px;display:grid;place-items:center;
+  font:600 30px/1 'Clash Grotesk','Plus Jakarta Sans',sans-serif;color:#0443e0}
+.c-org{font:600 40px/1 'Clash Grotesk','Plus Jakarta Sans',sans-serif;letter-spacing:.02em;color:#000;text-transform:uppercase}
+.c-org-sub{font-size:12px;letter-spacing:6px;color:#0443e0;font-weight:600;text-transform:uppercase;margin:8px 0 20px}
+.ribbon{display:flex;align-items:center;gap:14px;margin:0 0 12px}
+.ribbon::before,.ribbon::after{content:"";width:110px;height:2px;background:linear-gradient(90deg,transparent,#0443e0)}
+.ribbon::after{background:linear-gradient(90deg,#0443e0,transparent)}
+.ribbon-diamond{width:10px;height:10px;background:#0443e0;transform:rotate(45deg)}
+.c-title{font:500 88px/1 'Clash Grotesk','Plus Jakarta Sans',sans-serif;color:#001a4f;letter-spacing:-1px;margin:6px 0 4px}
+.c-subtitle{font-size:15px;letter-spacing:12px;color:#0443e0;font-weight:600;margin-bottom:24px;text-transform:uppercase}
+.c-presented{font-size:20px;color:#5f6368;margin-bottom:6px;font-weight:500}
+.c-name{font:500 80px/1.15 'Clash Grotesk','Plus Jakarta Sans',sans-serif;color:#001a4f;margin:6px 0 10px;position:relative;display:inline-block;padding:0 24px;max-width:1100px;word-break:break-word}
+.c-name::after{content:"";position:absolute;bottom:-2px;left:10%;right:10%;height:3px;background:linear-gradient(90deg,#00b3c1,#0443e0)}
+.c-achievement{font-size:20px;color:#5f6368;max-width:820px;margin:20px auto 12px;line-height:1.7;font-weight:500}
+.c-course{display:inline-block;background:#0443e0;color:#fff;font:600 28px/1 'Clash Grotesk','Plus Jakarta Sans',sans-serif;letter-spacing:.14em;padding:16px 44px;border-radius:2px;margin-top:6px}
+
+.gold-seal{position:absolute;left:78px;bottom:180px;width:112px;height:112px;border-radius:50%;
+  background:linear-gradient(160deg,#00b3c1,#0443e0);display:grid;place-items:center;
+  box-shadow:0 0 0 4px #fff,0 0 0 6px #0443e0}
+.seal-inner{text-align:center;color:#fff;font:600 12px/1.25 'Clash Grotesk','Plus Jakarta Sans',sans-serif;letter-spacing:.14em}
+.seal-inner b{display:block;font-size:32px;line-height:1;margin-bottom:4px;letter-spacing:0}
+.qr-wrap{position:absolute;right:78px;bottom:180px;background:#fff;padding:8px;border:1.5px solid #0443e0;display:flex;flex-direction:column;align-items:center}
+.qr-label{font-size:8px;letter-spacing:2px;color:#0443e0;text-align:center;margin-top:5px;font-weight:700;text-transform:uppercase}
+
+.c-meta-row{position:absolute;bottom:86px;left:0;right:0;display:flex;justify-content:space-around;align-items:flex-end;padding:0 140px}
+.meta-block{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:190px}
+.meta-label{font-size:10px;letter-spacing:3px;color:#0443e0;font-weight:700;text-transform:uppercase}
+.meta-value{font:500 19px/1.2 'Clash Grotesk','Plus Jakarta Sans',sans-serif;color:#001a4f}
+.meta-line{width:190px;height:1px;background:#0443e0;opacity:.4;margin-top:4px}
+
+@media(max-width:700px){
+  .cg-body{padding:40px 0 70px}
+  .cg-stage{padding:12px}
+  .actions{flex-direction:column}
+  .actions .btn{width:100%;text-align:center}
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="logo" href="index.html"><i>O</i>OneUmmah</a>
+    <nav class="links" id="links" aria-label="Main">
+      <div class="dd" id="dd">
+        <button type="button" aria-expanded="false">Courses ⌄</button>
+        <div class="dd-menu">
+          <a href="courses.html#sql">Master SQL</a>
+          <a href="courses.html#python">Python for Data Engineering</a>
+          <a href="courses.html#azure">Azure Data Engineering</a>
+          <a href="courses.html#snowflake">Snowflake &amp; dbt</a>
+          <a href="courses.html#java">Java Development</a>
+        </div>
+      </div>
+      <a href="learning-paths.html">Learning Paths</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="payments.html">Payments</a>
+      <a class="m-only" href="login.html">Login</a>
+    </nav>
+    <div class="nav-cta">
+      <span class="nav-guest" id="guestActions">
+        <a class="btn outline sm hide-m" href="login.html">Login</a>
+        <a class="btn sm hide-m" href="courses.html">Explore Courses</a>
+      </span>
+      <span class="nav-user" id="authActions" style="display:none">
+        <a href="dashboard.html" class="user-pill"><span class="av" id="navAvatar">S</span><span id="navName">Student</span></a>
+        <button class="btn outline sm" type="button" onclick="handleLogout()">Logout</button>
+      </span>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+
+<div class="cg-tabs">
+  <div class="wrap">
+    <button type="button" class="btn outline sm active" data-page="home" onclick="show('home')">Home</button>
+    <button type="button" class="btn outline sm" data-page="generate" onclick="show('generate')">Generate</button>
+    <button type="button" class="btn outline sm" data-page="verify" onclick="show('verify')">Verify</button>
+  </div>
+</div>
+
+<main>
+
+<!-- HOME -->
+<div id="home">
+  <div class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow"><span>‹</span><span>OneUmmah Data Skills</span><span>|</span><span>Certificate Portal</span><span>›</span></div>
+      <h1>SQL Workshop Certificates</h1>
+      <p>Generate a OneUmmah Data Skills certificate with a unique ID and a verification QR code. The PDF downloads automatically.</p>
+    </div>
+  </div>
+  <section class="cg-body">
+    <div class="wrap">
+      <div class="grid courses">
+        <article class="card">
+          <span class="badge">01</span>
+          <h3>Generate Certificate</h3>
+          <p>Create a personalised certificate using the student's name and completion date.</p>
+          <a class="more" href="#" onclick="show('generate');return false">Create Certificate →</a>
+        </article>
+        <article class="card">
+          <span class="badge">PDF</span>
+          <h3>Auto PDF Download</h3>
+          <p>The certificate downloads to your computer as a print-ready PDF as soon as it is generated.</p>
+          <span class="tag">Auto download</span>
+        </article>
+        <article class="card">
+          <span class="badge">✓</span>
+          <h3>Verify Online</h3>
+          <p>Every certificate gets a unique verification URL and a scannable QR code.</p>
+          <a class="more" href="#" onclick="show('verify');return false">Verify Certificate →</a>
+        </article>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- GENERATE -->
+<div id="generate" class="hidden">
+  <div class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow"><span>‹</span><span>Certificate Generator</span><span>›</span></div>
+      <h1>SQL Workshop</h1>
+      <p>Enter the student's details below. Your certificate PDF will download automatically.</p>
+    </div>
+  </div>
+  <section class="cg-body">
+    <div class="wrap">
+      <div class="auth-card cg-form">
+        <h2>Student details</h2>
+        <div class="subtitle">Fill in the details to create the certificate.</div>
+
+        <label for="studentName">Student full name</label>
+        <input id="studentName" placeholder="e.g. Ayesha Khan" autocomplete="off">
+
+        <label for="completionDate">Completion date</label>
+        <input id="completionDate" type="date">
+
+        <label for="certificateId">Certificate ID <span class="opt">(optional, auto-generated if blank)</span></label>
+        <input id="certificateId" placeholder="ODS-SQL-2026-0001" autocomplete="off">
+
+        <div class="actions">
+          <button class="btn" type="button" onclick="generateCertificate()">Generate Certificate →</button>
+          <button class="btn outline" type="button" onclick="clearForm()">Clear</button>
+        </div>
+
+        <div id="genResult" class="result hidden"></div>
+      </div>
+
+      <div id="certificateArea" class="cg-stage hidden">
+        <p class="stage-title">Certificate Preview</p>
+
+        <!-- ═══════════ CERTIFICATE: FIXED 1400×990, AUTO-SCALED ═══════════ -->
+        <div class="cert-frame" id="certFrame">
+          <div id="certificate" class="certificate">
+            <div class="pattern"></div>
+            <div class="topband"></div>
+
+            <div class="watermark">
+              <svg viewBox="0 0 200 200" fill="none" stroke="#0443e0" stroke-width="5">
+                <rect x="20" y="20" width="160" height="160" rx="26"/>
+                <circle cx="100" cy="100" r="46"/>
+              </svg>
+            </div>
+
+            <div class="outer-border"></div>
+            <div class="inner-border"></div>
+            <div class="cg-corner tl"></div>
+            <div class="cg-corner tr"></div>
+            <div class="cg-corner bl"></div>
+            <div class="cg-corner br"></div>
+
+            <div class="cert-content">
+              <div class="c-logo">
+                <svg class="c-ic" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="gccc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#001a4f"/><stop offset=".5" stop-color="#0443e0"/><stop offset="1" stop-color="#00b3c1"/></linearGradient><radialGradient id="gdcc"><stop offset="0" stop-color="#00b3c1" stop-opacity=".55"/><stop offset="1" stop-color="#00b3c1" stop-opacity="0"/></radialGradient></defs><circle cx="60" cy="62" r="36" fill="none" stroke="url(#gccc)" stroke-width="16" stroke-linecap="round" stroke-dasharray="190 36" transform="rotate(335 60 62)"/><circle cx="60" cy="62" r="17" fill="none" stroke="#00b3c1" stroke-width="5" stroke-linecap="round" stroke-dasharray="52 55" transform="rotate(150 60 62)"/><circle cx="90" cy="33" r="17" fill="url(#gdcc)"/><circle cx="90" cy="33" r="9" fill="#001a4f"/><circle cx="90" cy="33" r="3.8" fill="#fff"/></svg>
+                <div class="c-org">OneUmmah</div>
+              </div>
+              <div class="c-org-sub">Data Skills · Practical Learning</div>
+
+              <div class="ribbon"><span class="ribbon-diamond"></span></div>
+
+              <div class="c-title">Certificate</div>
+              <div class="c-subtitle">of Completion</div>
+
+              <div class="c-presented">This is to certify that</div>
+
+              <div class="c-name" id="certName">Student Name</div>
+
+              <div class="c-achievement">
+                has successfully completed all requirements and demonstrated
+                proficiency in the
+              </div>
+
+              <div class="c-course">SQL WORKSHOP</div>
+
+              <div class="gold-seal">
+                <div class="seal-inner"><b>✓</b>OFFICIAL<br>SEAL</div>
+              </div>
+
+              <div class="qr-wrap">
+                <div id="qr"></div>
+                <div class="qr-label">Scan to verify</div>
+              </div>
+
+              <div class="c-meta-row">
+                <div class="meta-block">
+                  <div class="meta-label">Date Issued</div>
+                  <div class="meta-value" id="certDate">—</div>
+                  <div class="meta-line"></div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Certificate ID</div>
+                  <div class="meta-value" id="certId">—</div>
+                  <div class="meta-line"></div>
+                </div>
+                <div class="meta-block">
+                  <div class="meta-label">Authorized By</div>
+                  <div class="meta-value" style="font-size:24px">Director</div>
+                  <div class="meta-line"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottomband"></div>
+          </div>
+        </div>
+        <!-- ═══════════ END CERTIFICATE ═══════════ -->
+
+        <div class="url-box" id="urlBox"></div>
+
+        <div class="actions" style="justify-content:center">
+          <button class="btn download" type="button" onclick="downloadPDF()">Download Again</button>
+          <button class="btn outline" type="button" onclick="printCertificate()">Print</button>
+        </div>
+
+        <p class="tip">The PDF is downloaded automatically when you generate a certificate. Use "Download Again" to re-save it at any time.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- VERIFY -->
+<div id="verify" class="hidden">
+  <div class="page-hero">
+    <div class="wrap">
+      <div class="eyebrow"><span>‹</span><span>Public Verification</span><span>›</span></div>
+      <h1>Verify Certificate</h1>
+      <p>Enter the certificate ID to confirm its authenticity in this portal.</p>
+    </div>
+  </div>
+  <section class="cg-body">
+    <div class="wrap">
+      <div class="auth-card cg-form">
+        <h2>Check a certificate</h2>
+        <div class="subtitle">Enter the ID printed on the certificate.</div>
+        <label for="verifyId">Certificate ID</label>
+        <input id="verifyId" placeholder="ODS-SQL-2026-0001" autocomplete="off">
+        <div class="actions">
+          <button class="btn" type="button" onclick="verifyCertificate()">Verify Certificate →</button>
+        </div>
+        <div id="verifyResult"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div><a class="logo" href="index.html"><i>O</i>OneUmmah</a><p style="margin-top:8px">© <span id="year"></span> OneUmmah Data Skills</p></div>
+    <nav aria-label="Footer"><a href="courses.html">Courses</a><a href="dashboard.html">Dashboard</a><a href="login.html">Login</a></nav>
+  </div>
+</footer>
+
+<div id="cgToast" class="toast"><span class="ti" id="cgToastIcon">✓</span><span id="cgToastMsg">Done!</span></div>
+
+<script src="script.js"></script>
+<script>
+const STORE = "oneummah_sql_certificates_v5";
+let currentCertificate = null;
+let isGenerating = false;
+
+const $ = id => document.getElementById(id);
+$("year").textContent = new Date().getFullYear();
+$("completionDate").value = new Date().toISOString().slice(0,10);
+
+/* ─── Responsive scaling of the fixed 1400×990 certificate ─── */
+const CERT_W = 1400;
+const CERT_H = 990;
+
+function scaleCertificate(){
+  const frame = $("certFrame");
+  const cert = $("certificate");
+  if(!frame || !cert) return;
+  const scale = frame.clientWidth / CERT_W;
+  cert.style.transform = `scale(${scale})`;
+}
+window.addEventListener("resize", scaleCertificate);
+window.addEventListener("orientationchange", () => setTimeout(scaleCertificate, 200));
+
+/* Make sure the certificate fonts are loaded before drawing the PDF */
+function loadCertFonts(){
+  if(!document.fonts || !document.fonts.load) return Promise.resolve();
+  return Promise.all([
+    document.fonts.load('500 80px "Clash Grotesk"'),
+    document.fonts.load('600 40px "Clash Grotesk"'),
+    document.fonts.load('500 20px "Plus Jakarta Sans"'),
+    document.fonts.load('700 12px "Plus Jakarta Sans"')
+  ]).catch(function(){});
+}
+
+/* ─── Navigation ─────────────────────────────────────────── */
+function show(id){
+  ["home","generate","verify"].forEach(x => $(x).classList.add("hidden"));
+  $(id).classList.remove("hidden");
+  document.querySelectorAll(".cg-tabs button").forEach(b => {
+    b.classList.toggle("active", b.dataset.page === id);
+  });
+  window.scrollTo({top:0, behavior:"smooth"});
+  if(id === "generate") setTimeout(scaleCertificate, 50);
+}
+
+/* ─── Storage ────────────────────────────────────────────── */
+function getCertificates(){
+  try{ return JSON.parse(localStorage.getItem(STORE) || "[]") }
+  catch(e){ return [] }
+}
+function saveCertificates(a){
+  try{ localStorage.setItem(STORE, JSON.stringify(a)) }catch(e){}
+}
+function nextId(){
+  const year = new Date().getFullYear();
+  const count = getCertificates().filter(x => x.certificate_id.startsWith("ODS-SQL-"+year)).length + 1;
+  return "ODS-SQL-" + year + "-" + String(count).padStart(4,"0");
+}
+function formatDate(value){
+  return new Date(value + "T00:00:00").toLocaleDateString("en-IN",
+    {day:"2-digit", month:"short", year:"numeric"});
+}
+function formatDateLong(value){
+  return new Date(value + "T00:00:00").toLocaleDateString("en-IN",
+    {day:"2-digit", month:"long", year:"numeric"});
+}
+function verificationURL(id){
+  return location.href.split("?")[0] + "?verify=" + encodeURIComponent(id);
+}
+function escapeHTML(s){
+  return String(s).replace(/[&<>"']/g, m => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[m]));
+}
+
+/* ─── Toast ──────────────────────────────────────────────── */
+let toastTimer;
+function showToast(msg, type="success"){
+  const t = $("cgToast");
+  $("cgToastMsg").textContent = msg;
+  $("cgToastIcon").textContent = type === "success" ? "✓" : "✕";
+  t.className = "toast show " + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 4200);
+}
+
+/* ─── Generate ───────────────────────────────────────────── */
+async function generateCertificate(){
+  if(isGenerating) return;
+
+  const name = $("studentName").value.trim();
+  const date = $("completionDate").value;
+  let id = ($("certificateId").value.trim() || nextId()).toUpperCase();
+
+  if(!name || !date){
+    showToast("Please enter the student's name and completion date.", "error");
+    return;
+  }
+
+  const list = getCertificates();
+  if(list.some(x => x.certificate_id === id)){
+    showToast("This Certificate ID already exists. Please use another.", "error");
+    return;
+  }
+
+  const record = {
+    certificate_id: id,
+    student_name: name,
+    workshop: "SQL Workshop",
+    completion_date: date,
+    status: "VALID",
+    verification_url: verificationURL(id),
+    created_at: new Date().toISOString()
+  };
+
+  list.push(record);
+  saveCertificates(list);
+  currentCertificate = record;
+
+  $("certName").textContent = name;
+  $("certDate").textContent = formatDate(date);
+  $("certId").textContent = id;
+
+  $("qr").innerHTML = "";
+  try{
+    new QRCode($("qr"), {
+      text: record.verification_url,
+      width: 120, height: 120,
+      colorDark: "#001a4f",
+      colorLight: "#ffffff",
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }catch(e){ console.warn("QR error", e); }
+
+  $("certificateArea").classList.remove("hidden");
+  $("urlBox").innerHTML = "VERIFY URL: " + escapeHTML(record.verification_url);
+
+  $("genResult").classList.remove("hidden");
+  $("genResult").innerHTML =
+    '<span class="valid"><b>✓ Certificate generated successfully.</b></span><br>' +
+    '<b>Certificate ID:</b> ' + escapeHTML(id) + '<br>' +
+    '<b>Verification:</b> <a href="' + record.verification_url + '">' +
+    escapeHTML(record.verification_url) + '</a><br><br>' +
+    '<b>Preparing automatic PDF download…</b>';
+
+  $("certificateArea").scrollIntoView({behavior:"smooth", block:"start"});
+  setTimeout(scaleCertificate, 100);
+
+  // AUTO DOWNLOAD
+  isGenerating = true;
+  setTimeout(async () => {
+    await downloadPDF(true);
+    isGenerating = false;
+  }, 900);
+}
+
+/* ─── PDF Download ───────────────────────────────────────── */
+async function downloadPDF(silent = false){
+  if(!currentCertificate){
+    if(!silent) showToast("Please generate a certificate first.", "error");
+    return;
+  }
+
+  const button = document.querySelector(".download");
+  const old = button.innerHTML;
+  if(!silent){
+    button.disabled = true;
+    button.innerHTML = "Creating PDF...";
+  }
+
+  try{
+    await loadCertFonts();
+    await new Promise(r => setTimeout(r, 500));
+
+    const element = $("certificate");
+
+    // Temporarily reset transform so html2canvas captures the full 1400×990
+    const prevTransform = element.style.transform;
+    element.style.transform = "none";
+
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      logging: false,
+      width: CERT_W,
+      height: CERT_H,
+      windowWidth: CERT_W,
+      windowHeight: CERT_H
+    });
+
+    element.style.transform = prevTransform;
+
+    const img = canvas.toDataURL("image/jpeg", 0.97);
+    const { jsPDF } = window.jspdf;
+
+    const pdf = new jsPDF({
+      orientation: "landscape",
+      unit: "mm",
+      format: "a4",
+      compress: true
+    });
+
+    const pageW = 297, pageH = 210;
+    pdf.setFillColor(255,255,255);
+    pdf.rect(0, 0, pageW, pageH, "F");
+
+    const margin = 4;
+    const ratio = canvas.width / canvas.height;
+    let w = pageW - margin * 2;
+    let h = w / ratio;
+    if(h > pageH - margin * 2){
+      h = pageH - margin * 2;
+      w = h * ratio;
+    }
+
+    const x = (pageW - w) / 2;
+    const y = (pageH - h) / 2;
+
+    pdf.addImage(img, "JPEG", x, y, w, h, "CERT", "FAST");
+    pdf.save(currentCertificate.certificate_id + ".pdf");
+
+    if(silent){
+      $("genResult").innerHTML =
+        '<span class="valid"><b>✓ Certificate generated & PDF downloaded!</b></span><br>' +
+        '<b>Certificate ID:</b> ' + escapeHTML(currentCertificate.certificate_id) + '<br>' +
+        '<b>Verification:</b> <a href="' + currentCertificate.verification_url + '">' +
+        escapeHTML(currentCertificate.verification_url) + '</a><br><br>' +
+        '<span class="valid">Check your Downloads folder for the PDF.</span>';
+      showToast("Certificate generated & PDF downloaded!", "success");
+    } else {
+      showToast("PDF downloaded successfully!", "success");
+    }
+
+  }catch(error){
+    console.error(error);
+    if(silent){
+      $("genResult").innerHTML += '<br><span class="invalid">✕ Auto-download failed. Click "Download Again".</span>';
+    } else {
+      showToast("PDF creation failed. Please try again.", "error");
+    }
+  }finally{
+    if(!silent){
+      button.disabled = false;
+      button.innerHTML = old;
+    }
+  }
+}
+
+/* ─── Print ──────────────────────────────────────────────── */
+function printCertificate(){
+  if(!currentCertificate){
+    showToast("Generate a certificate first.", "error");
+    return;
+  }
+  showToast("Use 'Download Again' for a print-ready PDF.", "success");
+}
+
+/* ─── Verify ─────────────────────────────────────────────── */
+function verifyCertificate(){
+  const id = $("verifyId").value.trim().toUpperCase();
+  const result = $("verifyResult");
+  if(!id){
+    result.innerHTML = '<div class="result invalid">Please enter a Certificate ID.</div>';
+    return;
+  }
+  const found = getCertificates().find(x => x.certificate_id === id);
+
+  if(!found){
+    result.innerHTML = '<div class="result invalid">✕ <b>Certificate not found.</b><br>Please check the Certificate ID.</div>';
+    return;
+  }
+
+  result.innerHTML = `
+  <div class="result cg-verified">
+    <h3>✓ Certificate Verified</h3>
+    <p><b>Student:</b> ${escapeHTML(found.student_name)}</p>
+    <p><b>Workshop:</b> ${escapeHTML(found.workshop)}</p>
+    <p><b>Completion Date:</b> ${formatDateLong(found.completion_date)}</p>
+    <p><b>Certificate ID:</b> ${escapeHTML(found.certificate_id)}</p>
+    <p><b>Status:</b> ${escapeHTML(found.status)}</p>
+    <p><b>Issued by:</b> OneUmmah Data Skills</p>
+  </div>`;
+}
+
+/* ─── Clear ──────────────────────────────────────────────── */
+function clearForm(){
+  $("studentName").value = "";
+  $("certificateId").value = "";
+  $("completionDate").value = new Date().toISOString().slice(0,10);
+  $("genResult").classList.add("hidden");
+  $("certificateArea").classList.add("hidden");
+  currentCertificate = null;
+}
+
+/* ─── Auto-Verify via URL ────────────────────────────────── */
+const params = new URLSearchParams(location.search);
+if(params.get("verify")){
+  $("verifyId").value = params.get("verify");
+  show("verify");
+  verifyCertificate();
+}
+
+/* ─── Init ───────────────────────────────────────────────── */
+window.addEventListener("load", () => {
+  scaleCertificate();
+  setTimeout(scaleCertificate, 300);
+});
+</script>
+<script src="scaler-common.js?v=4"></script>
+</body>
+</html>
